@@ -1,0 +1,11 @@
+# Databricks Formyron Configuration
+# Copy this file to terraform.tfvars and fill in your values
+
+# Azure Configuration
+prefix   = "mycompany"          # Your company/project prefix (lowercase, no spaces)
+stage    = "dev"                # Environment stage (dev, staging, prod)
+location = "germanywestcentral" # Azure region for your resources
+
+# Optional: Customize resource naming
+# Resources will be named: {prefix}-{stage}-{resource-type}
+# Example: mycompany-dev-dbw (Databricks workspace)

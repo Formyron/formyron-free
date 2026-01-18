@@ -1,0 +1,9 @@
+bundle:
+  name: initial-bundle
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true

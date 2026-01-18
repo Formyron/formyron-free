@@ -1,0 +1,11 @@
+resources:
+  jobs:
+    # SQL job using serverless SQL warehouse for automated data processing
+    unity_catalog_sql_job:
+      name: unity-catalog-sql-job
+      tasks:
+        - task_key: sql-job-task
+          sql_task:
+            warehouse_id: "XXXXXXXXXXXXXXX" # <-- Use your actual serverless warehouse ID here
+            file:
+              path: ../notebooks/unity_catalog_sql_job.sql

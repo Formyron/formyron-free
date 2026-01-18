@@ -1,0 +1,106 @@
+name: Formyron - CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python 3.10 (REQUIRED for DAB)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'  # DAB requires Python 3.10 specifically
+          
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.4.0
+          
+      - name: Terraform Format Check
+        run: |
+          cd infra/terraform
+          terraform fmt -check
+          
+      - name: Terraform Init
+        run: |
+          cd infra/terraform
+          terraform init -input=false
+          
+      - name: Terraform Validate
+        run: |
+          cd infra/terraform
+          terraform validate
+          
+      - name: Install Databricks CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+          echo "$HOME/.databricks/bin" >> $GITHUB_PATH
+          
+      - name: Create Python virtual environment
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          
+      - name: Install Python requirements for DAB
+        run: |
+          source .venv/bin/activate
+          pip install -r databricks/bundles/requirements.txt
+          
+      - name: DAB Validate
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          source .venv/bin/activate
+          cd databricks/bundles
+          databricks bundle validate
+          
+  deploy:
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python 3.10 (REQUIRED for DAB)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'  # DAB requires Python 3.10 specifically
+          
+      - name: Install Databricks CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+          echo "$HOME/.databricks/bin" >> $GITHUB_PATH
+          
+      - name: Create Python virtual environment
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install --upgrade pip
+          
+      - name: Install Python requirements for DAB
+        run: |
+          source .venv/bin/activate
+          pip install -r databricks/bundles/requirements.txt
+          
+      - name: Deploy Databricks Assets
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          source .venv/bin/activate
+          cd databricks/bundles
+          databricks bundle validate
+          databricks bundle deploy --auto-approve
+          
+      - name: 🎉 Deployment Success
+        run: |
+          echo "🎉 Databricks assets deployed successfully!"
+          echo "✅ Jobs, notebooks, and resources are now available in your workspace"

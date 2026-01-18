@@ -1,0 +1,17 @@
+# Auto-normalize line endings for shell scripts
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Python files
+*.py text eol=lf
+
+# Other text files
+*.md text eol=lf
+*.txt text eol=lf
+Makefile text eol=lf
+
+# Binary files
+*.bin binary
+*.exe binary
+*.o binary
+*.a binary
