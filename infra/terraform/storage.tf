@@ -16,8 +16,15 @@
 * requirements.
 */
 
+# Generate random suffix for globally unique storage account name
+resource "random_string" "storage_suffix" {
+  length  = 6
+  special = false
+  lower   = true
+}
+
 resource "azurerm_storage_account" "main" {
-  name                     = lower(replace("${var.prefix}${var.stage}storage", "-", ""))
+  name                     = lower("${var.prefix}${var.stage}${random_string.storage_suffix.result}storage")
   resource_group_name      = azurerm_resource_group.main.name
   location                 = azurerm_resource_group.main.location
   account_tier             = "Standard"
